@@ -1,0 +1,287 @@
+---
+import '../styles/global.css';
+import { Eye, Sun, Moon, Send, Menu, X, ArrowUp, Languages } from 'lucide-astro';
+import type { Lang } from '../data/types';
+import { ui, routes, altRoute, contacts } from '../data/i18n';
+
+type Props = { lang: Lang; title?: string; description?: string };
+const { lang, title, description } = Astro.props;
+const t = ui[lang];
+const r = routes(lang);
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const site = 'https://illuminatyq.github.io';
+const ruPath = lang === 'ru' ? path : altRoute('en', path);
+const enPath = lang === 'en' ? path : altRoute('ru', path);
+
+const pages = [
+  { href: r.cv, label: t.nav.cv, id: 'cv' },
+  { href: r.jobfit, label: t.nav.jobfit, id: 'jobfit' },
+  { href: r.lab, label: t.nav.lab, id: 'lab' },
+];
+const isActive = (href: string) => path === href;
+---
+
+<!doctype html>
+<html lang={t.htmlLang} class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description ?? t.description} />
+    <meta name="theme-color" content="#04060d" />
+    <meta property="og:title" content={title ?? t.title} />
+    <meta property="og:description" content={description ?? t.description} />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" hreflang="ru" href={`${site}${ruPath}`} />
+    <link rel="alternate" hreflang="en" href={`${site}${enPath}`} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <title>{title ?? t.title}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('qa-theme') || 'dark';
+          document.documentElement.classList.toggle('dark', t === 'dark');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <script
+      is:inline
+      data-goatcounter="https://illuminaty.goatcounter.com/count"
+      async
+      src="https://gc.zgo.at/count.js"
+    ></script>
+  </head>
+
+  <body class="antialiased">
+    <div class="layer aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="layer grid-layer" aria-hidden="true"></div>
+    <div class="layer spotlight" aria-hidden="true"></div>
+    <div class="layer grain" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+    <header class="fixed top-0 inset-x-0 z-50 border-b border-paperedge dark:border-edge bg-paper/85 dark:bg-void/80 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <a href={r.cv} class="flex items-center gap-2.5 shrink-0" aria-label={t.nav.cv}>
+          <span class="relative grid place-items-center w-9 h-9 rounded-xl bg-graphite dark:bg-panel2 border border-paperedge dark:border-edge">
+            <Eye class="text-brand" style="width:18px;height:18px" />
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-pass border-2 border-paper dark:border-void"></span>
+          </span>
+          <span class="font-extrabold tracking-tight text-graphite dark:text-white">
+            illuminaty<span class="text-brand">.</span><span class="font-mono text-xs text-slate-500 dark:text-slate-400">qa</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1" aria-label="Main">
+          {pages.map((p) => (
+            <a href={p.href} data-testid={`nav-${p.id}`} aria-current={isActive(p.href) ? 'page' : undefined}
+              class={`page-link px-3.5 h-9 inline-flex items-center rounded-xl text-[13px] font-bold transition-colors ${isActive(p.href) ? 'text-brand bg-brand/10' : 'text-slate-600 dark:text-slate-400 hover:text-brand'}`}>{p.label}</a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a href={lang === 'ru' ? enPath : ruPath} hreflang={lang === 'ru' ? 'en' : 'ru'} data-testid="lang-switch" aria-label={t.switchLangLabel}
+            class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-paperedge dark:border-edge bg-paper2/70 dark:bg-panel2/70 hover:border-brand transition-colors font-mono text-[12px] font-bold">
+            <Languages style="width:15px;height:15px" /> {t.switchLang}
+          </a>
+          <button id="theme-toggle" data-testid="theme-toggle" type="button" aria-label={t.theme} aria-pressed="true"
+            class="grid place-items-center w-9 h-9 rounded-xl border border-paperedge dark:border-edge bg-paper2/70 dark:bg-panel2/70 hover:border-brand transition-colors">
+            <Sun class="hidden dark:block text-flaky" style="width:17px;height:17px" />
+            <Moon class="block dark:hidden text-brand" style="width:17px;height:17px" />
+          </button>
+          <a href={contacts.telegram} target="_blank" rel="noopener"
+            class="hidden sm:inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-brand text-white text-[13px] font-bold hover:bg-cyan hover:text-graphite transition-colors">
+            <Send style="width:15px;height:15px" /> {t.write}
+          </a>
+          <button id="menu-btn" type="button" aria-label={t.menu} aria-expanded="false"
+            class="md:hidden grid place-items-center w-9 h-9 rounded-xl border border-paperedge dark:border-edge bg-paper2/70 dark:bg-panel2/70">
+            <Menu class="menu-open" style="width:18px;height:18px" />
+            <X class="menu-close hidden" style="width:18px;height:18px" />
+          </button>
+        </div>
+      </div>
+      <div class="h-0.5"><div class="progress-line h-full bg-gradient-to-r from-brand via-cyan to-pass"></div></div>
+
+      <div id="drawer" class="drawer md:hidden absolute inset-x-0 top-full border-b border-paperedge dark:border-edge bg-paper/97 dark:bg-void/97 backdrop-blur-xl">
+        <nav class="max-w-6xl mx-auto px-4 py-4 grid grid-cols-3 gap-2" aria-label="Mobile">
+          {pages.map((p) => (
+            <a href={p.href} aria-current={isActive(p.href) ? 'page' : undefined}
+              class={`drawer-link px-3 py-2.5 rounded-xl text-sm font-semibold text-center border ${isActive(p.href) ? 'border-brand text-brand' : 'border-paperedge dark:border-edge'} bg-paper2/60 dark:bg-panel2/60`}>{p.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <div class="page-clip relative z-10">
+      <slot />
+
+      <footer class="border-t border-paperedge dark:border-edge">
+        <div class="max-w-6xl mx-auto px-4 py-7 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="font-mono text-[11px] text-slate-500">© 2026 {lang === 'ru' ? 'Данил Степанюк' : 'Danil Stepaniuk'} · {t.footer}</p>
+          <p class="font-mono text-[11px] text-slate-500 inline-flex items-center gap-2"><span class="led"></span> build passing</p>
+        </div>
+      </footer>
+    </div>
+
+    <button id="to-top" type="button" aria-label={t.toTop}
+      class="no-print fixed bottom-6 right-6 z-50 grid place-items-center w-12 h-12 rounded-2xl bg-brand text-white shadow-xl shadow-brand/30 opacity-0 pointer-events-none transition-all hover:bg-cyan hover:text-graphite">
+      <ArrowUp style="width:19px;height:19px" />
+    </button>
+
+    <script>
+      const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s);
+      const $$ = (s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<HTMLElement>(s));
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const root = document.documentElement;
+
+      /* theme */
+      const themeBtn = $('#theme-toggle');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      const syncTheme = () => {
+        const dark = root.classList.contains('dark');
+        themeBtn?.setAttribute('aria-pressed', String(dark));
+        metaTheme?.setAttribute('content', dark ? '#04060d' : '#f3f0e9');
+      };
+      syncTheme();
+      themeBtn?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        try { localStorage.setItem('qa-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+        syncTheme();
+      });
+
+      /* mobile menu */
+      const menuBtn = $('#menu-btn');
+      const drawer = $('#drawer');
+      const setMenu = (open: boolean) => {
+        drawer?.classList.toggle('open', open);
+        menuBtn?.setAttribute('aria-expanded', String(open));
+        if (menuBtn) {
+          $('.menu-open', menuBtn)?.classList.toggle('hidden', open);
+          $('.menu-close', menuBtn)?.classList.toggle('hidden', !open);
+        }
+      };
+      menuBtn?.addEventListener('click', () => setMenu(!drawer?.classList.contains('open')));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+      /* pointer effects: one rAF loop */
+      if (fine && !reduced) {
+        const ring = $('#cursor-ring');
+        const photo = $('#photo');
+        const tilt = photo ? $('.photo-tilt', photo) : null;
+        let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+        let rx = mx, ry = my, tx = 0, ty = 0, ctx = 0, cty = 0;
+        window.addEventListener('pointermove', (e) => {
+          mx = e.clientX; my = e.clientY;
+          root.style.setProperty('--mx', mx + 'px');
+          root.style.setProperty('--my', my + 'px');
+          ring?.classList.add('on');
+          const hot = e.target instanceof Element && !!e.target.closest('a,button,input,select,.glow-card');
+          ring?.classList.toggle('hot', hot);
+          if (photo) {
+            const b = photo.getBoundingClientRect();
+            const inside = mx > b.left - 40 && mx < b.right + 40 && my > b.top - 40 && my < b.bottom + 40;
+            if (inside) {
+              tx = ((my - (b.top + b.height / 2)) / b.height) * -12;
+              ty = ((mx - (b.left + b.width / 2)) / b.width) * 14;
+            } else { tx = 0; ty = 0; }
+          }
+        }, { passive: true });
+        window.addEventListener('pointerleave', () => ring?.classList.remove('on'));
+        const loop = () => {
+          rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+          root.style.setProperty('--rx', rx.toFixed(1) + 'px');
+          root.style.setProperty('--ry', ry.toFixed(1) + 'px');
+          ctx += (tx - ctx) * 0.09; cty += (ty - cty) * 0.09;
+          if (tilt) { tilt.style.setProperty('--tx', ctx.toFixed(2) + 'deg'); tilt.style.setProperty('--ty', cty.toFixed(2) + 'deg'); }
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+        $$('.glow-card').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const b = card.getBoundingClientRect();
+            card.style.setProperty('--cx', (e.clientX - b.left) + 'px');
+            card.style.setProperty('--cy', (e.clientY - b.top) + 'px');
+          }, { passive: true });
+        });
+      }
+
+      /* reveal + count up */
+      const countUp = (el: HTMLElement) => {
+        const target = parseFloat(el.dataset.num || '0');
+        const dec = parseInt(el.dataset.dec || '0', 10);
+        if (reduced) { el.textContent = target.toFixed(dec); return; }
+        const t0 = performance.now(), dur = 1000;
+        const step = (t: number) => {
+          const p = Math.min(1, (t - t0) / dur);
+          el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(dec);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          const el = en.target as HTMLElement;
+          el.classList.add('in');
+          $$('[data-num]', el).forEach(countUp);
+          io.unobserve(el);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      $$('.reveal').forEach((el) => io.observe(el));
+
+      /* in-page scrollspy */
+      const spyLinks = new Map($$('[data-spy]').map((a) => [a.dataset.spy!, a]));
+      if (spyLinks.size) {
+        const spy = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            spyLinks.forEach((a) => a.classList.remove('active'));
+            spyLinks.get(en.target.id)?.classList.add('active');
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        $$('main section[id]').forEach((s) => spy.observe(s));
+      }
+
+      /* progress + to top */
+      const toTop = $('#to-top');
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const h = document.documentElement.scrollHeight - window.innerHeight;
+          root.style.setProperty('--scroll', (h > 0 ? (window.scrollY / h) * 100 : 0) + '%');
+          const show = window.scrollY > 600;
+          if (toTop) { toTop.style.opacity = show ? '1' : '0'; toTop.style.pointerEvents = show ? 'auto' : 'none'; }
+          ticking = false;
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      toTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }));
+
+      /* accordions */
+      $$('.acc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const panel = btn.closest('article')?.querySelector('.acc');
+          if (!panel) return;
+          const open = !panel.classList.contains('open');
+          panel.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', String(open));
+          const label = btn.querySelector('.acc-label');
+          if (label) label.textContent = open ? btn.dataset.hide || '' : btn.dataset.show || '';
+        });
+      });
+
+      /* print */
+      $('#print-cv')?.addEventListener('click', () => {
+        $$('.acc').forEach((a) => a.classList.add('open'));
+        window.print();
+      });
+    </script>
+  </body>
+</html>

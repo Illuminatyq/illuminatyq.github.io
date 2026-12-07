@@ -1,0 +1,23 @@
+---
+import {
+  Activity, Apple, ArrowUpRight, BarChart3, Bot, Boxes, Braces, Briefcase, Bug, Chrome, Clock,
+  Code2, Compass, Container, Database, ExternalLink, FileText, Figma, Flame, FlaskConical, Github,
+  GitBranch, Globe, GraduationCap, Languages, Laptop, Layers, ListChecks, Mail, MapPin, Monitor,
+  Network, PhoneCall, Play, Printer, Radio, Rocket, Send, Server, Shield, Smartphone, Sparkles,
+  Tablet, Target, Terminal, Users, Workflow,
+} from 'lucide-astro';
+
+const map: Record<string, any> = {
+  Activity, Apple, ArrowUpRight, BarChart3, Bot, Boxes, Braces, Briefcase, Bug, Chrome, Clock,
+  Code2, Compass, Container, Database, ExternalLink, FileText, Figma, Flame, FlaskConical, Github,
+  GitBranch, Globe, GraduationCap, Languages, Laptop, Layers, ListChecks, Mail, MapPin, Monitor,
+  Network, PhoneCall, Play, Printer, Radio, Rocket, Send, Server, Shield, Smartphone, Sparkles,
+  Tablet, Target, Terminal, Users, Workflow,
+};
+
+type Props = { name: string; size?: number; class?: string; style?: string };
+const { name, size = 16, class: cls, style = '' } = Astro.props;
+const I = map[name];
+if (!I) throw new Error(`Icon "${name}" is not registered in Icon.astro`);
+---
+<I class={cls} style={`width:${size}px;height:${size}px;${style}`} />

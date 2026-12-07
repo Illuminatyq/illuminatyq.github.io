@@ -1,0 +1,373 @@
+---
+import { Play, Square, RotateCcw, Shuffle, Clock, Search, Copy, Download, ArrowLeft } from 'lucide-astro';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import type { Lang } from '../data/types';
+import { labBy, routes } from '../data/i18n';
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const r = routes(lang);
+const { ticker, levelLegend, skillGroups, skills, browsers, stateMeta, envMatrix, coverageNote, tests, suites, stack } = labBy[lang];
+
+const c = {
+  ru: {
+    title: 'QA Lab · Данил Степанюк',
+    back: 'К резюме',
+    h1: 'QA Lab',
+    lead: 'Интерактивная часть портфолио: как я думаю о прогоне, покрытии окружений и уровне владения инструментами. Всё считается в браузере.',
+    console: 'Стенд регрессионного прогона',
+    consoleNote: 'Данные синтетические и воспроизводят типовой набор проверок CCaaS-платформы: параллельные воркеры, ретраи нестабильных сценариев, fail-fast, разделение pass, flaky и fail, выгрузка отчёта.',
+    suite: 'Набор', speed: 'Скорость', speedNote: 'Ускорение симуляции времени',
+    workers: 'Воркеры', workersNote: 'Параллельных потоков: 1–6', retries: 'Ретраи', retriesNote: 'Повтор упавшего теста: 0–3',
+    failfast: 'Fail-fast: остановить прогон на первом падении', flaky: 'Симулировать нестабильность сети и устройств',
+    run: 'Запустить', stop: 'Стоп', reset: 'Сброс', seed: 'Новый seed', seedNote: 'детерминированный генератор, результат воспроизводим',
+    done: 'выполнено', search: 'Поиск по названию или группе', log: 'Лог прогона', summary: 'сводка', share: 'Распределение',
+    sort: { order: 'По порядку', status: 'По статусу', duration: 'По длительности', name: 'По имени' },
+    stack: 'Технический стек', stackNote: 'Инструменты по областям применения', allAreas: 'Все области',
+    skills: 'Навыки и уровень владения', skillsNote: 'Шкала по частоте реального применения, а не по абстрактным процентам',
+    matrix: 'Матрица окружений', matrixNote: 'Где и в чём я реально проверяю продукт. Нажми на ячейку, чтобы увидеть, что там тестируется.',
+    env: 'Окружение',
+  },
+  en: {
+    title: 'QA Lab · Danil Stepaniuk',
+    back: 'Back to CV',
+    h1: 'QA Lab',
+    lead: 'The interactive part of the portfolio: how I think about test runs, environment coverage and tool proficiency. Everything runs in the browser.',
+    console: 'Regression run stand',
+    consoleNote: 'Synthetic data modeled on a typical CCaaS platform suite: parallel workers, retries of unstable scenarios, fail-fast, pass, flaky and fail separation, report export.',
+    suite: 'Suite', speed: 'Speed', speedNote: 'Simulation time multiplier',
+    workers: 'Workers', workersNote: 'Parallel threads: 1–6', retries: 'Retries', retriesNote: 'Failed test reruns: 0–3',
+    failfast: 'Fail-fast: stop on the first failure', flaky: 'Simulate network and device instability',
+    run: 'Run', stop: 'Stop', reset: 'Reset', seed: 'New seed', seedNote: 'deterministic generator, reproducible result',
+    done: 'done', search: 'Search by name or group', log: 'Run log', summary: 'summary', share: 'Distribution',
+    sort: { order: 'In order', status: 'By status', duration: 'By duration', name: 'By name' },
+    stack: 'Tech stack', stackNote: 'Tools by area', allAreas: 'All areas',
+    skills: 'Skills and proficiency', skillsNote: 'Scale by real usage frequency, not abstract percentages',
+    matrix: 'Environment matrix', matrixNote: 'Where and in what I actually test a product. Click a cell to see what is checked there.',
+    env: 'Environment',
+  },
+}[lang];
+
+const statusMeta: Record<string, { label: string; color: string }> = {
+  pass: { label: 'PASS', color: 'var(--color-pass)' },
+  fail: { label: 'FAIL', color: 'var(--color-fail)' },
+  flaky: { label: 'FLAKY', color: 'var(--color-flaky)' },
+  skip: { label: 'SKIP', color: 'var(--color-skip)' },
+  pending: { label: 'QUEUE', color: '#6b7c9e' },
+};
+
+const defEnv = envMatrix[1];
+const defBrowser = browsers[1];
+const defCell = defEnv.cells[defBrowser.id];
+
+const consoleText = {
+  ru: {
+    idle: 'IDLE · ожидает запуска', running: 'RUNNING · прогон идёт', passed: 'BUILD PASSED · все проверки зелёные',
+    flaky: 'PASSED WITH FLAKY · есть нестабильные', failed: 'BUILD FAILED · есть падения', stopped: 'STOPPED · прогон остановлен',
+    retry: 'падение, ретрай', failfast: 'Fail-fast: остановлено, пропущено проверок:', total: 'Итог', time: 'время',
+    start: 'Старт', checks: 'проверок', workers: 'воркеров', ready: 'Набор подготовлен', attempt: 'попытка',
+    empty: 'Ничего не найдено под текущий фильтр', exported: 'Отчёт выгружен', copied: 'скопировано', copyFail: 'не вышло',
+  },
+  en: {
+    idle: 'IDLE · waiting to start', running: 'RUNNING · in progress', passed: 'BUILD PASSED · all checks green',
+    flaky: 'PASSED WITH FLAKY · unstable checks', failed: 'BUILD FAILED · failures found', stopped: 'STOPPED · run stopped',
+    retry: 'failed, retry', failfast: 'Fail-fast: stopped, skipped checks:', total: 'Total', time: 'time',
+    start: 'Start', checks: 'checks', workers: 'workers', ready: 'Suite ready', attempt: 'attempt',
+    empty: 'Nothing matches the current filter', exported: 'Report exported', copied: 'copied', copyFail: 'failed',
+  },
+}[lang];
+---
+
+<Base lang={lang} title={c.title} description={c.lead}>
+  <main class="max-w-6xl mx-auto px-4 pt-24 pb-20">
+    <a href={r.cv} class="no-print inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-500 hover:text-brand transition-colors mb-6">
+      <ArrowLeft style="width:15px;height:15px" /> {c.back}
+    </a>
+
+    <section id="about" class="pb-8">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-graphite dark:text-white mb-4">{c.h1}</h1>
+      <p class="text-[16px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-3xl">{c.lead}</p>
+      <div class="ticker mt-10 py-3 border-y border-paperedge dark:border-edge">
+        <div class="ticker-track font-mono text-[11px] uppercase tracking-widest text-slate-500">
+          {[...ticker, ...ticker].map((t) => (
+            <span class="inline-flex items-center gap-2 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-pass"></span>{t}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONSOLE ================= -->
+    <section id="console" class="py-12" style="--accent: var(--color-cyan)">
+      <div class="reveal mb-3">
+        <h2 class="section-title">{c.console}</h2>
+      </div>
+      <p class="reveal text-[12.5px] text-slate-500 mb-6 max-w-3xl">{c.consoleNote}</p>
+
+      <div class="reveal panel overflow-hidden" id="run-console"
+        data-tests={JSON.stringify(tests)} data-suites={JSON.stringify(suites)} data-text={JSON.stringify(consoleText)} data-lang={lang}>
+        <div class="p-5 border-b border-paperedge dark:border-edge grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <label class="block">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{c.suite}</span>
+              <select id="c-suite" class="mt-1.5 w-full h-10 px-3 rounded-xl border border-paperedge dark:border-edge bg-paper2 dark:bg-panel2 text-[13px] font-semibold">
+                {suites.map((s) => <option value={s.id} selected={s.id === 'regression'}>{s.label}</option>)}
+              </select>
+              <span id="c-suite-note" class="block mt-1 text-[10.5px] text-slate-500"></span>
+            </label>
+            <label class="block">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{c.speed} · <span id="c-speed-out">2.0x</span></span>
+              <input id="c-speed" type="range" min="0.5" max="6" step="0.5" value="2" class="range w-full mt-4" />
+              <span class="block mt-2 text-[10.5px] text-slate-500">{c.speedNote}</span>
+            </label>
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{c.workers}</span>
+              <div class="mt-1.5 flex items-center gap-2">
+                <button type="button" id="c-workers-minus" class="w-9 h-10 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-cyan transition-colors" aria-label={`${c.workers} −`}>−</button>
+                <span id="c-workers-out" class="flex-1 h-10 grid place-items-center rounded-xl border border-paperedge dark:border-edge font-mono font-bold text-cyan">3</span>
+                <button type="button" id="c-workers-plus" class="w-9 h-10 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-cyan transition-colors" aria-label={`${c.workers} +`}>+</button>
+              </div>
+              <span class="block mt-1 text-[10.5px] text-slate-500">{c.workersNote}</span>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{c.retries}</span>
+              <div class="mt-1.5 flex items-center gap-2">
+                <button type="button" id="c-retries-minus" class="w-9 h-10 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-flaky transition-colors" aria-label={`${c.retries} −`}>−</button>
+                <span id="c-retries-out" class="flex-1 h-10 grid place-items-center rounded-xl border border-paperedge dark:border-edge font-mono font-bold text-flaky">1</span>
+                <button type="button" id="c-retries-plus" class="w-9 h-10 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-flaky transition-colors" aria-label={`${c.retries} +`}>+</button>
+              </div>
+              <span class="block mt-1 text-[10.5px] text-slate-500">{c.retriesNote}</span>
+            </div>
+          </div>
+
+          <div class="grid gap-3 content-start">
+            <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-paperedge dark:border-edge">
+              <span class="text-[12px] font-semibold">{c.failfast}</span>
+              <button type="button" id="c-failfast" class="switch" aria-pressed="false" aria-label="Fail-fast"></button>
+            </div>
+            <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-paperedge dark:border-edge">
+              <span class="text-[12px] font-semibold">{c.flaky}</span>
+              <button type="button" id="c-flaky" class="switch" aria-pressed="true" aria-label="Flaky"></button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="c-run" class="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-pass text-graphite font-bold text-[13px] hover:brightness-110 transition-all"><Play style="width:15px;height:15px" /> {c.run}</button>
+              <button type="button" id="c-stop" class="inline-flex items-center gap-2 px-4 h-10 rounded-xl border border-fail/50 text-fail font-bold text-[13px] hover:bg-fail/10 transition-all disabled:opacity-40" disabled><Square style="width:14px;height:14px" /> {c.stop}</button>
+              <button type="button" id="c-reset" class="inline-flex items-center gap-2 px-3 h-10 rounded-xl border border-paperedge dark:border-edge font-bold text-[13px] hover:border-brand transition-all"><RotateCcw style="width:14px;height:14px" /> {c.reset}</button>
+              <button type="button" id="c-seed" class="inline-flex items-center gap-2 px-3 h-10 rounded-xl border border-paperedge dark:border-edge font-bold text-[13px] hover:border-skip transition-all"><Shuffle style="width:14px;height:14px" /> {c.seed}</button>
+            </div>
+            <div class="font-mono text-[10.5px] text-slate-500">seed: <span id="c-seed-out">20261117</span> · {c.seedNote}</div>
+          </div>
+        </div>
+
+        <div class="p-5 grid lg:grid-cols-[1fr_auto] gap-6 items-center border-b border-paperedge dark:border-edge">
+          <div>
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              <span id="c-verdict" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold border" style="color:#6b7c9e;border-color:#6b7c9e55">
+                <span class="w-2 h-2 rounded-full bg-current"></span> {consoleText.idle}
+              </span>
+              <span class="font-mono text-[11px] text-slate-500 inline-flex items-center gap-1.5"><Clock style="width:13px;height:13px" /><span id="c-elapsed">00:00.0</span></span>
+              <span class="font-mono text-[11px] text-slate-500">{c.done} <span id="c-done">0</span>/<span id="c-total">0</span></span>
+            </div>
+            <div class="h-2.5 rounded-full overflow-hidden track">
+              <div id="c-progress" class="h-full rounded-full transition-[width] duration-300" style="width:0%;background:linear-gradient(90deg,var(--color-brand),var(--color-cyan),var(--color-pass))"></div>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-4" aria-live="polite">
+              {Object.entries(statusMeta).map(([k, v]) => (
+                <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border font-mono text-[11px]" style={`border-color:color-mix(in oklab, ${v.color} 35%, transparent); color:${v.color}`}>
+                  <span class="w-2 h-2 rounded-sm" style={`background:${v.color}`}></span>{v.label}
+                  <b data-count={k}>0</b>
+                </span>
+              ))}
+            </div>
+          </div>
+          <div class="flex items-center gap-5 justify-center">
+            <svg viewBox="0 0 120 120" class="donut w-[124px] h-[124px] -rotate-90" role="img" aria-label={c.share}>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" class="donut-track" stroke-width="14"></circle>
+              {['pass', 'flaky', 'fail', 'skip'].map((k) => (
+                <circle data-arc={k} cx="60" cy="60" r="46" fill="none" stroke={`var(--color-${k})`} stroke-width="14" stroke-dasharray="0 289" stroke-dashoffset="0"></circle>
+              ))}
+            </svg>
+            <div class="font-mono text-[11px] space-y-1.5">
+              <div class="text-slate-500">{c.share}</div>
+              <div class="text-pass">pass</div>
+              <div class="text-flaky">flaky · retry</div>
+              <div class="text-fail">fail</div>
+              <div class="text-skip">skip</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-[1.15fr_1fr]">
+          <div class="p-5 border-b lg:border-b-0 lg:border-r border-paperedge dark:border-edge min-w-0">
+            <div class="flex flex-wrap gap-2 mb-3">
+              <div class="relative flex-1 min-w-[170px]">
+                <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" style="width:14px;height:14px" />
+                <input id="c-search" type="search" placeholder={c.search} aria-label={c.search}
+                  class="w-full h-9 pl-9 pr-3 rounded-xl border border-paperedge dark:border-edge bg-paper2 dark:bg-panel2 text-[12px]" />
+              </div>
+              <select id="c-sort" aria-label="Sort" class="h-9 px-3 rounded-xl border border-paperedge dark:border-edge bg-paper2 dark:bg-panel2 text-[12px] font-semibold">
+                {Object.entries(c.sort).map(([k, v]) => <option value={k}>{v}</option>)}
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="Status filter">
+              {['all', 'pass', 'flaky', 'fail', 'skip', 'pending'].map((s, i) => (
+                <button type="button" data-status={s} aria-pressed={i === 0 ? 'true' : 'false'}
+                  class="c-sfilter px-2.5 py-1 rounded-lg font-mono text-[10.5px] border border-paperedge dark:border-edge uppercase">{s}</button>
+              ))}
+            </div>
+            <div id="c-list" class="space-y-1 max-h-[340px] overflow-y-auto pr-1"></div>
+          </div>
+          <div class="p-5 min-w-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">{c.log}</span>
+              <div class="flex gap-2">
+                <button type="button" id="c-copy" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-paperedge dark:border-edge font-mono text-[10.5px] hover:border-cyan transition-colors"><Copy style="width:12px;height:12px" /> {c.summary}</button>
+                <button type="button" id="c-export" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-paperedge dark:border-edge font-mono text-[10.5px] hover:border-pass transition-colors"><Download style="width:12px;height:12px" /> report.json</button>
+              </div>
+            </div>
+            <div id="c-log" class="term log-scroll h-[340px] overflow-y-auto p-3" aria-live="polite" aria-label={c.log}></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STACK ================= -->
+    <section id="stack" class="py-12">
+      <div class="reveal mb-6">
+        <h2 class="section-title">{c.stack}</h2>
+        <p class="text-sm text-slate-500 mt-1">{c.stackNote}</p>
+      </div>
+      <div class="reveal flex flex-wrap gap-2 mb-6" role="group" aria-label={c.stack}>
+        <button type="button" data-cat="all" aria-pressed="true" class="stack-filter px-3.5 py-2 rounded-xl text-[12px] font-bold border transition-all" style="--accent:var(--color-brand)">{c.allAreas}</button>
+        {stack.map((cat) => (
+          <button type="button" data-cat={cat.id} aria-pressed="false" class="stack-filter px-3.5 py-2 rounded-xl text-[12px] font-bold border transition-all" style={`--accent:${cat.accent}`}>{cat.title}</button>
+        ))}
+      </div>
+      <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {stack.map((cat) => (
+          <article class="stack-item reveal panel glow-card p-5" data-cat={cat.id} style={`--accent:${cat.accent}`}>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="grid place-items-center w-10 h-10 rounded-xl border" style={`border-color:color-mix(in oklab, ${cat.accent} 40%, transparent); background:color-mix(in oklab, ${cat.accent} 12%, transparent); color:${cat.accent}`}>
+                <Icon name={cat.icon} size={19} />
+              </span>
+              <h3 class="font-extrabold text-[15px] text-graphite dark:text-white">{cat.title}</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              {cat.items.map((it) => (
+                <span class="chip" style={`--accent:${cat.accent}`}><Icon name={it.icon} size={13} /><span class="font-medium">{it.name}</span></span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= SKILLS ================= -->
+    <section id="skills" class="py-12">
+      <div class="reveal mb-6">
+        <h2 class="section-title">{c.skills}</h2>
+        <p class="text-sm text-slate-500 mt-1">{c.skillsNote}</p>
+      </div>
+      <div class="reveal panel p-4 mb-5 flex flex-wrap gap-x-5 gap-y-1.5">
+        {levelLegend.map((l) => <span class="font-mono text-[11px] text-slate-500">{l}</span>)}
+      </div>
+      <div class="reveal flex flex-wrap gap-2 mb-6" role="group" aria-label={c.skills}>
+        {skillGroups.map((g, i) => (
+          <button type="button" data-group={g.id} aria-pressed={i === 0 ? 'true' : 'false'}
+            class="skill-filter px-3.5 py-2 rounded-xl text-[12px] font-bold border transition-all" style={`--accent:${g.accent}`}>{g.label}</button>
+        ))}
+      </div>
+      <div class="grid md:grid-cols-2 gap-3">
+        {skills.map((s) => {
+          const g = skillGroups.find((x) => x.id === s.group)!;
+          return (
+            <article class="skill-item reveal panel glow-card p-4" data-group={s.group} style={`--accent:${g.accent}`}>
+              <div class="flex items-start justify-between gap-3 mb-2.5">
+                <h3 class="font-bold text-[13px] leading-snug text-graphite dark:text-slate-100">{s.name}</h3>
+                <span class="font-mono text-[11px] shrink-0 px-2 py-0.5 rounded-md border" style={`color:${g.accent}; border-color:color-mix(in oklab, ${g.accent} 40%, transparent)`}>{s.level}/5</span>
+              </div>
+              <div class="flex gap-1.5 mb-2.5" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => <span class={`seg flex-1 ${n <= s.level ? 'on' : ''}`}></span>)}
+              </div>
+              <p class="text-[11.5px] leading-relaxed text-slate-500">{s.evidence}</p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ================= MATRIX ================= -->
+    <section id="matrix-section" class="py-12">
+      <div class="reveal mb-5">
+        <h2 class="section-title">{c.matrix}</h2>
+        <p class="text-sm text-slate-500 mt-1">{c.matrixNote}</p>
+      </div>
+      <div class="reveal panel glow-card p-5 sm:p-6" style="--accent: var(--color-cyan)">
+        <div class="flex flex-wrap gap-4 mb-5">
+          {Object.entries(stateMeta).map(([, v]) => (
+            <span class="inline-flex items-center gap-2 font-mono text-[11px]" style={`color:${v.color}`}>
+              <span class="grid place-items-center w-6 h-6 rounded-md border text-[13px] font-bold" style={`border-color:color-mix(in oklab, ${v.color} 40%, transparent)`}>{v.glyph}</span>
+              {v.label}
+            </span>
+          ))}
+        </div>
+        <div class="overflow-x-auto -mx-1 px-1">
+          <table class="w-full min-w-[640px] border-separate" style="border-spacing:6px" id="matrix">
+            <thead>
+              <tr>
+                <th class="text-left font-mono text-[10px] uppercase tracking-widest text-slate-500 pb-1 pl-1 w-[190px]">{c.env}</th>
+                {browsers.map((b) => (
+                  <th class="mx-head font-semibold text-[11.5px] text-slate-500 pb-1 transition-colors" data-col={b.id}>
+                    <span class="inline-flex flex-col items-center gap-1"><Icon name={b.icon} size={16} />{b.name}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {envMatrix.map((row) => (
+                <tr>
+                  <th scope="row" class="mx-head text-left align-middle" data-row={row.id}>
+                    <span class="flex items-center gap-2.5 pl-1">
+                      <span class="grid place-items-center w-8 h-8 rounded-lg border border-paperedge dark:border-edge shrink-0"><Icon name={row.icon} size={15} /></span>
+                      <span>
+                        <span class="block font-bold text-[12.5px] text-graphite dark:text-slate-200">{row.name}</span>
+                        <span class="block font-mono text-[9.5px] text-slate-500">{row.sub}</span>
+                      </span>
+                    </span>
+                  </th>
+                  {browsers.map((b) => {
+                    const cell = row.cells[b.id];
+                    const meta = stateMeta[cell.s];
+                    const selected = row.id === defEnv.id && b.id === defBrowser.id;
+                    return (
+                      <td>
+                        <button type="button" class={`mx-cell ${selected ? 'sel' : ''}`}
+                          data-row={row.id} data-col={b.id} data-envname={row.name} data-browsername={b.name}
+                          data-state={meta.label} data-color={meta.color} data-note={cell.n}
+                          style={`color:${meta.color}; background:color-mix(in oklab, ${meta.color} ${cell.s === 'na' ? 4 : 10}%, transparent)`}
+                          aria-label={`${row.name} · ${b.name}: ${meta.label}`}>{meta.glyph}</button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-5 rounded-xl border border-paperedge dark:border-edge p-4 bg-paper2/50 dark:bg-panel2/40" aria-live="polite">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="mx-env" class="font-bold text-[13px] text-graphite dark:text-white">{defEnv.name}</span>
+            <span class="text-slate-500 text-[13px]">·</span>
+            <span id="mx-browser" class="font-bold text-[13px] text-graphite dark:text-white">{defBrowser.name}</span>
+            <span id="mx-state" class="font-mono text-[10px] px-2 py-1 rounded-md border ml-auto" style={`color:${stateMeta[defCell.s].color}; border-color:color-mix(in oklab, ${stateMeta[defCell.s].color} 40%, transparent)`}>{stateMeta[defCell.s].label}</span>
+          </div>
+          <p id="mx-note" class="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-400">{defCell.n}</p>
+        </div>
+        <p class="mt-4 text-[12px] leading-relaxed text-slate-500 border-l-2 border-cyan pl-3">{coverageNote}</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    import '../scripts/lab';
+  </script>
+</Base>

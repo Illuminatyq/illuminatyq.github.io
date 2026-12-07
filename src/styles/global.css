@@ -249,6 +249,23 @@ html:not(.dark) .term { background: #0b1020; }
 @keyframes rowin { from { background: color-mix(in oklab, var(--color-brand) 18%, transparent); } to { background: transparent; } }
 .donut circle { transition: stroke-dasharray .5s cubic-bezier(.2,.7,.3,1), stroke-dashoffset .5s cubic-bezier(.2,.7,.3,1); }
 
+/* ---------- layout ---------- */
+.page-clip { overflow-x: clip; }
+.section-title { font-size: 1.5rem; line-height: 2rem; font-weight: 800; color: var(--color-graphite); }
+html.dark .section-title { color: #fff; }
+@media (min-width: 640px) { .section-title { font-size: 1.75rem; } }
+.cv-grid { display: grid; gap: 2.5rem; }
+@media (min-width: 1024px) {
+  .cv-grid { grid-template-columns: 280px minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .cv-aside { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; scrollbar-width: none; }
+  .cv-aside::-webkit-scrollbar { display: none; }
+}
+.toc { display: none; }
+@media (min-width: 1024px) { .toc { display: grid; gap: .15rem; } }
+.toc-link { font-size: 12.5px; font-weight: 600; padding: .3rem .6rem; border-radius: 8px; color: #64748b; border-left: 2px solid transparent; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+.toc-link:hover { color: var(--color-brand); }
+.toc-link.active { color: var(--color-brand); border-left-color: var(--color-brand); background: color-mix(in oklab, var(--color-brand) 8%, transparent); }
+
 /* ---------- nav ---------- */
 .nav-link.active { color: var(--color-brand); }
 .nav-link.active::after { transform: scaleX(1); }
@@ -259,7 +276,10 @@ html:not(.dark) .term { background: #0b1020; }
 
 /* ---------- print ---------- */
 @media print {
-  .layer, .cursor-ring, header, .no-print, footer .no-print { display: none !important; }
+  .layer, .cursor-ring, header, footer, .no-print, .photo-ring, .orbit { display: none !important; }
+  .cv-grid { display: block !important; }
+  .cv-aside { position: static !important; max-height: none !important; margin-bottom: 1.5rem; }
+  .glow-card:hover { transform: none !important; }
   body { background: #fff !important; color: #000 !important; }
   .panel, .spec-card, .hud-badge { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
   .acc { grid-template-rows: 1fr !important; }

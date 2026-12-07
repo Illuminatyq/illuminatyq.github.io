@@ -1,36 +1,63 @@
 ---
 import { Shield, FlaskConical, Database, Globe, BarChart3, Container, Play, RotateCcw, ExternalLink } from 'lucide-astro';
+import type { Lang } from '../data/types';
+import { contacts } from '../data/i18n';
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+
+const desc = {
+  ru: {
+    quality: 'ruff check и format --check, mypy strict по всем исходникам. Стиль и типы до тестов.',
+    unit: 'pytest unit, property, contract, api: покрытие, junit, allure-results. Быстрые гейты до интеграции.',
+    integration: 'alembic upgrade head против Postgres 17 в service container, затем pytest -m integration: репозиторий и схема БД.',
+    ui: 'Playwright против этого сайта: Chromium — полный набор, Firefox и WebKit — smoke. Скриншоты падений и trace в артефактах.',
+    report: 'Проверяет, что есть результаты unit, integration и UI, склеивает их с историей, добавляет eval-отчёт и публикует на gh-pages.',
+    image: 'Сборка multi-stage образа, публикация в GHCR, smoke контейнера: healthz, статика и запись в Postgres.',
+  },
+  en: {
+    quality: 'ruff check and format --check, mypy strict across sources. Style and types before tests.',
+    unit: 'pytest unit, property, contract, api: coverage, junit, allure-results. Fast gates before integration.',
+    integration: 'alembic upgrade head against Postgres 17 in a service container, then pytest -m integration: repository and schema.',
+    ui: 'Playwright against this website: Chromium runs the full suite, Firefox and WebKit run smoke. Failure screenshots and traces as artifacts.',
+    report: 'Checks that unit, integration and UI results exist, merges them with history, adds the eval report and publishes to gh-pages.',
+    image: 'Multi-stage image build, GHCR push, container smoke test: healthz, static files and a Postgres write.',
+  },
+}[lang];
+
+const text = {
+  ru: { title: 'CI/CD пайплайн', note: 'Реальный последний прогон из GitHub Actions. Нажми «Проиграть», чтобы пройти стадии по очереди.', play: 'Проиграть', refresh: 'Обновить' },
+  en: { title: 'CI/CD pipeline', note: 'The real latest run from GitHub Actions. Press Play to walk through the stages.', play: 'Play', refresh: 'Refresh' },
+}[lang];
+
 const stages = [
-  { id: 'quality', name: 'quality', icon: Shield, desc: 'ruff check + format --check, mypy strict по всем исходникам.' },
-  { id: 'unit', name: 'unit', icon: FlaskConical, desc: 'pytest unit/property/contract/api: покрытие, junit, allure-results.' },
-  { id: 'integration', name: 'integration', icon: Database, desc: 'alembic upgrade head против Postgres 17, затем pytest -m integration.' },
-  { id: 'ui', name: 'ui', icon: Globe, desc: 'Playwright против живого лендинга: chromium полный набор, firefox и webkit smoke.' },
-  { id: 'report', name: 'report', icon: BarChart3, desc: 'Склейка allure-results, тренд истории, eval, публикация на gh-pages.' },
-  { id: 'image', name: 'image', icon: Container, desc: 'Сборка образа, GHCR, smoke контейнера: healthz, статика, запись в Postgres.' },
+  { id: 'quality', icon: Shield },
+  { id: 'unit', icon: FlaskConical },
+  { id: 'integration', icon: Database },
+  { id: 'ui', icon: Globe },
+  { id: 'report', icon: BarChart3 },
+  { id: 'image', icon: Container },
 ];
 ---
-<section id="pipeline" class="py-14" style="--accent: var(--color-cyan)">
-  <div class="reveal flex items-start gap-4 mb-3">
-    <span class="font-mono text-xs text-cyan pt-2">03.1</span>
-    <div class="flex-1">
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-graphite dark:text-white">CI/CD пайплайн JobFit</h2>
-      <p class="text-sm text-slate-500 mt-1">Реальный последний прогон из GitHub Actions. Нажми «Проиграть», чтобы увидеть стадии по очереди.</p>
-    </div>
+<section id="pipeline" class="py-12" style="--accent: var(--color-cyan)">
+  <div class="reveal mb-5">
+    <h2 class="section-title">{text.title}</h2>
+    <p class="text-sm text-slate-500 mt-1">{text.note}</p>
   </div>
 
-  <div class="reveal panel glow-card p-5 sm:p-6" id="cp-root">
+  <div class="reveal panel glow-card p-5 sm:p-6" id="cp-root" data-desc={JSON.stringify(desc)} data-lang={lang}>
     <div class="flex flex-wrap items-center gap-3 mb-5">
       <span id="cp-verdict" class="font-mono text-[11px] px-2.5 py-1 rounded-md border inline-flex items-center gap-2">…</span>
       <span id="cp-meta" class="font-mono text-[11px] text-slate-500"></span>
       <span id="cp-demo" class="hidden font-mono text-[10px] px-2 py-0.5 rounded-md border border-flaky/40 text-flaky">demo</span>
       <div class="ml-auto flex gap-2">
         <button id="cp-play" type="button" class="inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-brand text-white text-[12px] font-bold hover:bg-cyan hover:text-graphite transition-colors">
-          <Play style="width:14px;height:14px" /> Проиграть
+          <Play style="width:14px;height:14px" /> {text.play}
         </button>
-        <button id="cp-refresh" type="button" class="grid place-items-center w-9 h-9 rounded-xl border border-paperedge dark:border-edge hover:border-cyan transition-colors" aria-label="Обновить">
+        <button id="cp-refresh" type="button" class="grid place-items-center w-9 h-9 rounded-xl border border-paperedge dark:border-edge hover:border-cyan transition-colors" aria-label={text.refresh}>
           <RotateCcw style="width:15px;height:15px" />
         </button>
-        <a href="https://github.com/Illuminatyq/jobfit/actions" target="_blank" rel="noopener" class="grid place-items-center w-9 h-9 rounded-xl border border-paperedge dark:border-edge hover:border-cyan transition-colors" aria-label="Actions">
+        <a href={contacts.jobfitActions} target="_blank" rel="noopener" class="grid place-items-center w-9 h-9 rounded-xl border border-paperedge dark:border-edge hover:border-cyan transition-colors" aria-label="GitHub Actions">
           <ExternalLink style="width:15px;height:15px" />
         </a>
       </div>
@@ -38,13 +65,13 @@ const stages = [
 
     <div class="cp-track mb-5">
       {stages.map((s, i) => {
-        const Icon = s.icon;
+        const I = s.icon;
         return (
           <div class="cp-step">
             {i > 0 && <span class="cp-line" data-line={s.id}></span>}
-            <button type="button" class="cp-node" data-node={s.id} aria-label={s.name}>
-              <Icon style="width:18px;height:18px" />
-              <span class="font-mono text-[11px] font-bold mt-1.5">{s.name}</span>
+            <button type="button" class="cp-node" data-node={s.id} aria-label={s.id}>
+              <I style="width:18px;height:18px" />
+              <span class="font-mono text-[11px] font-bold mt-1.5">{s.id}</span>
               <span class="font-mono text-[10px] mt-1" data-status={s.id}>QUEUE</span>
               <span class="font-mono text-[10px] text-slate-500" data-dur={s.id}>—</span>
             </button>
@@ -53,18 +80,18 @@ const stages = [
       })}
     </div>
 
-    <div class="rounded-xl border border-paperedge dark:border-edge p-4 bg-paper2/50 dark:bg-panel2/40 mb-5" id="cp-readout" aria-live="polite">
+    <div class="rounded-xl border border-paperedge dark:border-edge p-4 bg-paper2/50 dark:bg-panel2/40 mb-5" aria-live="polite">
       <div class="flex flex-wrap items-center gap-2 mb-1.5">
         <span id="cp-r-name" class="font-bold text-[13px] text-graphite dark:text-white">quality</span>
         <span id="cp-r-status" class="font-mono text-[10px] px-2 py-0.5 rounded-md border ml-auto">QUEUE</span>
       </div>
-      <p id="cp-r-desc" class="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-400"></p>
+      <p id="cp-r-desc" class="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-400">{desc.quality}</p>
     </div>
 
     <div class="flex flex-wrap gap-2">
-      <a href="https://illuminatyq.github.io/jobfit/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-paperedge dark:border-edge text-[11px] font-bold hover:border-brand hover:text-brand transition-colors">Allure <ExternalLink style="width:12px;height:12px" /></a>
-      <a href="https://illuminatyq.github.io/jobfit/eval/latest.md" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-paperedge dark:border-edge text-[11px] font-bold hover:border-brand hover:text-brand transition-colors">Eval <ExternalLink style="width:12px;height:12px" /></a>
-      <a href="https://github.com/Illuminatyq/jobfit" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-paperedge dark:border-edge text-[11px] font-bold hover:border-brand hover:text-brand transition-colors">Repo <ExternalLink style="width:12px;height:12px" /></a>
+      <a href={contacts.jobfitReport} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-paperedge dark:border-edge text-[11px] font-bold hover:border-brand hover:text-brand transition-colors">Allure <ExternalLink style="width:12px;height:12px" /></a>
+      <a href={contacts.jobfitEval} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-paperedge dark:border-edge text-[11px] font-bold hover:border-brand hover:text-brand transition-colors">Eval <ExternalLink style="width:12px;height:12px" /></a>
+      <a href={contacts.jobfitRepo} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-paperedge dark:border-edge text-[11px] font-bold hover:border-brand hover:text-brand transition-colors">Repo <ExternalLink style="width:12px;height:12px" /></a>
     </div>
   </div>
 </section>
@@ -72,136 +99,135 @@ const stages = [
 <style>
   .cp-track { display: flex; align-items: stretch; gap: 0; }
   .cp-step { flex: 1; display: flex; align-items: center; min-width: 0; }
-  .cp-line { flex: 0 0 18px; height: 2px; background: color-mix(in oklab, var(--color-cyan) 25%, transparent); position: relative; overflow: hidden; }
+  .cp-line { flex: 0 0 14px; height: 2px; background: color-mix(in oklab, var(--color-cyan) 25%, transparent); position: relative; overflow: hidden; }
   .cp-line::after { content: ''; position: absolute; inset: 0; background: var(--color-cyan); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
   .cp-line.on::after { transform: scaleX(1); }
-  .cp-node { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 14px 8px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--color-cyan) 30%, transparent); background: color-mix(in oklab, var(--color-cyan) 7%, transparent); color: var(--color-cyan); transition: all .25s ease; min-width: 0; }
+  .cp-node { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 14px 6px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--color-cyan) 30%, transparent); background: color-mix(in oklab, var(--color-cyan) 7%, transparent); color: var(--color-cyan); transition: all .25s ease; min-width: 0; }
   .cp-node:hover { border-color: var(--color-cyan); transform: translateY(-2px); }
   .cp-node.sel { border-color: var(--color-cyan); box-shadow: 0 0 0 1px var(--color-cyan); }
-  @media (max-width: 640px) { .cp-track { flex-direction: column; } .cp-line { flex: 0 0 14px; width: 2px; height: 14px; margin: 0 auto; } .cp-line::after { transform: scaleY(0); transform-origin: top; } .cp-line.on::after { transform: scaleY(1); } }
+  @media (max-width: 760px) { .cp-track { flex-direction: column; } .cp-line { flex: 0 0 14px; width: 2px; height: 14px; margin: 0 auto; } .cp-line::after { transform: scaleY(0); transform-origin: top; } .cp-line.on::after { transform: scaleY(1); } .cp-node { width: 100%; } }
 </style>
 
 <script>
+  type Status = 'pass' | 'fail' | 'running' | 'pending' | 'skip';
+  type Stage = { status: Status; dur: string };
+  type Data = { demo: boolean; sha: string; date: string; verdict: Status; verdictText: string; stages: Record<string, Stage> };
+  type Job = { name: string; status: string; conclusion: string | null; started_at?: string; completed_at?: string };
+
   const API = 'https://api.github.com/repos/Illuminatyq/jobfit/actions';
-  const COLORS = { pass: 'var(--color-pass)', fail: 'var(--color-fail)', running: 'var(--color-cyan)', pending: '#6b7c9e', skip: 'var(--color-skip)' };
-  const LABEL = { pass: 'PASS', fail: 'FAIL', running: 'RUN', pending: 'QUEUE', skip: 'SKIP' };
-  const DESC = {
-    quality: 'ruff check + format --check, mypy strict по всем исходникам. Стиль и типы до тестов.',
-    unit: 'pytest unit/property/contract/api: покрытие, junit, allure-results. Быстрые гейты до интеграции.',
-    integration: 'alembic upgrade head против Postgres 17 service container, затем pytest -m integration: репозиторий и схема БД.',
-    ui: 'Playwright против живого лендинга: chromium — полный набор, firefox и webkit — smoke. Скриншоты падений и trace в артефактах.',
-    report: 'Склейка allure-results всех джобов, тренд истории, eval-отчёт, публикация на gh-pages.',
-    image: 'Сборка образа, публикация в GHCR, smoke контейнера: healthz, статика и запись в Postgres.',
-  };
-  const $ = (s) => document.querySelector(s);
-  const root = $('#cp-root');
+  const COLORS: Record<Status, string> = { pass: 'var(--color-pass)', fail: 'var(--color-fail)', running: 'var(--color-cyan)', pending: '#6b7c9e', skip: 'var(--color-skip)' };
+  const LABEL: Record<Status, string> = { pass: 'PASS', fail: 'FAIL', running: 'RUN', pending: 'QUEUE', skip: 'SKIP' };
+  const root = document.querySelector<HTMLElement>('#cp-root');
+
   if (root) {
-    let data = null;
-    const setNode = (id, status, dur) => {
-      const st = root.querySelector(`[data-status="${id}"]`);
-      const du = root.querySelector(`[data-dur="${id}"]`);
-      const node = root.querySelector(`[data-node="${id}"]`);
+    const DESC: Record<string, string> = JSON.parse(root.dataset.desc || '{}');
+    const ids = Object.keys(DESC);
+    const locale = root.dataset.lang === 'en' ? 'en-GB' : 'ru-RU';
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    let data: Data | null = null;
+
+    const setNode = (id: string, status: Status, dur?: string) => {
       const c = COLORS[status] || COLORS.pending;
+      const st = q(`[data-status="${id}"]`);
+      const node = q(`[data-node="${id}"]`);
       st.textContent = LABEL[status] || status;
       st.style.color = c;
       node.style.color = c;
       node.style.borderColor = `color-mix(in oklab, ${c} 45%, transparent)`;
       node.style.background = `color-mix(in oklab, ${c} 9%, transparent)`;
-      if (dur != null) du.textContent = dur;
+      if (dur != null) q(`[data-dur="${id}"]`).textContent = dur;
     };
-    const setVerdict = (kind, text) => {
-      const v = $('#cp-verdict');
+    const setVerdict = (kind: Status, text: string) => {
+      const v = q('#cp-verdict');
       const c = COLORS[kind] || COLORS.pending;
       v.textContent = text;
       v.style.color = c;
       v.style.borderColor = `color-mix(in oklab, ${c} 45%, transparent)`;
     };
-    const select = (id) => {
-      root.querySelectorAll('.cp-node').forEach((n) => n.classList.toggle('sel', n.dataset.node === id));
-      $('#cp-r-name').textContent = id;
-      const d = data && data.stages[id];
-      const status = d ? d.status : 'pending';
-      const rs = $('#cp-r-status');
-      rs.textContent = LABEL[status] || status;
-      rs.style.color = COLORS[status] || COLORS.pending;
-      $('#cp-r-desc').textContent = DESC[id];
+    const select = (id: string) => {
+      root.querySelectorAll<HTMLElement>('.cp-node').forEach((n) => n.classList.toggle('sel', n.dataset.node === id));
+      q('#cp-r-name').textContent = id;
+      const status = data?.stages[id]?.status ?? 'pending';
+      const rs = q('#cp-r-status');
+      rs.textContent = LABEL[status];
+      rs.style.color = COLORS[status];
+      q('#cp-r-desc').textContent = DESC[id];
     };
     const render = () => {
-      Object.keys(DESC).forEach((id) => {
-        const d = data.stages[id];
-        setNode(id, d.status, d.dur);
-      });
+      if (!data) return;
+      ids.forEach((id) => setNode(id, data!.stages[id].status, data!.stages[id].dur));
       setVerdict(data.verdict, data.verdictText);
-      $('#cp-meta').textContent = `${data.sha} · ${data.date}`;
-      $('#cp-demo').classList.toggle('hidden', !data.demo);
+      q('#cp-meta').textContent = `${data.sha} · ${data.date}`;
+      q('#cp-demo').classList.toggle('hidden', !data.demo);
       select('quality');
     };
-    const demo = () => ({
-      demo: true, sha: 'demo000', date: 'synthetic', verdict: 'pass', verdictText: 'BUILD PASSED · demo',
-            stages: { quality: { status: 'pass', dur: '12s' }, unit: { status: 'pass', dur: '31s' }, integration: { status: 'pass', dur: '24s' }, ui: { status: 'pass', dur: '95s' }, report: { status: 'pass', dur: '18s' }, image: { status: 'pass', dur: '40s' } },
+    const demo = (): Data => ({
+      demo: true, sha: 'demo000', date: 'offline', verdict: 'pass', verdictText: 'BUILD PASSED · demo',
+      stages: Object.fromEntries(ids.map((id) => [id, { status: 'pass' as Status, dur: '—' }])),
     });
-    const mk = (j) => j ? {
+    const secs = (j: Job) => (j.started_at && j.completed_at ? (Date.parse(j.completed_at) - Date.parse(j.started_at)) / 1000 : 0);
+    const mk = (j?: Job | null): Stage => j ? {
       status: j.status === 'completed' ? (j.conclusion === 'success' ? 'pass' : j.conclusion === 'skipped' ? 'skip' : 'fail') : 'running',
-      dur: j.started_at && j.completed_at ? Math.round((new Date(j.completed_at) - new Date(j.started_at)) / 1000) + 's' : '—',
+      dur: secs(j) ? Math.round(secs(j)) + 's' : '—',
     } : { status: 'pending', dur: '—' };
+    const rank: Record<Status, number> = { fail: 4, running: 3, pending: 2, skip: 1, pass: 0 };
+    const agg = (list: Job[]): Stage => {
+      if (!list.length) return { status: 'pending', dur: '—' };
+      const worst = list.map(mk).reduce((a, b) => (rank[b.status] > rank[a.status] ? b : a));
+      const total = list.reduce((s, j) => s + secs(j), 0);
+      return { status: worst.status, dur: total ? Math.round(total) + 's' : '—' };
+    };
+
     const load = async () => {
       try {
         const p = await (await fetch(`${API}/workflows/pipeline.yml/runs?branch=main&per_page=1`)).json();
-        const run = p.workflow_runs && p.workflow_runs[0];
-        if (!run) throw new Error('no pipeline runs');
-        const jobs = await (await fetch(`${API}/runs/${run.id}/jobs?per_page=100`)).json();
-        const doc = await (await fetch(`${API}/workflows/docker.yml/runs?branch=main&per_page=1`)).json();
-        const drun = doc.workflow_runs && doc.workflow_runs[0];
-        const all = jobs.jobs || [];
-        const byName = {};
-        all.forEach((j) => { byName[j.name] = j; });
-        const rank = { fail: 4, running: 3, pending: 2, skip: 1, pass: 0 };
-        const agg = (list) => {
-          if (!list.length) return { status: 'pending', dur: '—' };
-          const worst = list.map(mk).reduce((a, b) => (rank[b.status] > rank[a.status] ? b : a));
-          const secs = list.reduce((s, j) => s + (j.started_at && j.completed_at ? (new Date(j.completed_at) - new Date(j.started_at)) / 1000 : 0), 0);
-          return { status: worst.status, dur: secs ? Math.round(secs) + 's' : '—' };
-        };
-        const stages = {
-          quality: mk(byName.quality),
-          unit: mk(byName.unit),
-          integration: mk(byName.integration),
-          ui: agg(all.filter((j) => j.name.startsWith('ui'))),
-          report: mk(byName.report),
-          image: mk(drun ? { status: drun.status, conclusion: drun.conclusion, started_at: drun.run_started_at, completed_at: drun.updated_at } : null),
+        const run = p.workflow_runs?.[0];
+        if (!run) throw new Error('no runs');
+        const jobs: Job[] = (await (await fetch(`${API}/runs/${run.id}/jobs?per_page=100`)).json()).jobs || [];
+        const drun = (await (await fetch(`${API}/workflows/docker.yml/runs?branch=main&per_page=1`)).json()).workflow_runs?.[0];
+        const by = Object.fromEntries(jobs.map((j) => [j.name, j]));
+        const stages: Record<string, Stage> = {
+          quality: mk(by.quality),
+          unit: mk(by.unit),
+          integration: mk(by.integration),
+          ui: agg(jobs.filter((j) => j.name.startsWith('ui'))),
+          report: mk(by.report),
+          image: mk(drun ? { name: 'image', status: drun.status, conclusion: drun.conclusion, started_at: drun.run_started_at, completed_at: drun.updated_at } : null),
         };
         const failed = run.conclusion === 'failure' || Object.values(stages).some((s) => s.status === 'fail');
         data = {
-          demo: false, sha: (run.head_sha || '').slice(0, 7), date: new Date(run.created_at).toLocaleString('ru-RU'),
+          demo: false, sha: String(run.head_sha || '').slice(0, 7), date: new Date(run.created_at).toLocaleString(locale),
           verdict: failed ? 'fail' : 'pass', verdictText: failed ? 'BUILD FAILED' : 'BUILD PASSED', stages,
         };
-      } catch (e) { data = demo(); }
+      } catch {
+        data = demo();
+      }
       render();
     };
+
     const play = () => {
-      const ids = Object.keys(DESC);
-      ids.forEach((id) => { setNode(id, 'pending', '—'); const l = root.querySelector(`[data-line="${id}"]`); if (l) l.classList.remove('on'); });
+      if (!data) return;
+      ids.forEach((id) => { setNode(id, 'pending', '—'); root.querySelector(`[data-line="${id}"]`)?.classList.remove('on'); });
       setVerdict('running', 'RUNNING…');
       let i = 0;
       const step = () => {
-        if (i >= ids.length) { setVerdict(data.verdict, data.verdictText); return; }
+        if (i >= ids.length) { setVerdict(data!.verdict, data!.verdictText); return; }
         const id = ids[i];
-        const line = root.querySelector(`[data-line="${id}"]`);
-        if (line) line.classList.add('on');
+        root.querySelector(`[data-line="${id}"]`)?.classList.add('on');
         setNode(id, 'running', '…');
         select(id);
         setTimeout(() => {
-          const d = data.stages[id];
-          setNode(id, d.status, d.dur);
+          setNode(id, data!.stages[id].status, data!.stages[id].dur);
           i++;
           setTimeout(step, 220);
         }, 650);
       };
       step();
     };
-    root.querySelectorAll('.cp-node').forEach((n) => n.addEventListener('click', () => select(n.dataset.node)));
-    $('#cp-play').addEventListener('click', play);
-    $('#cp-refresh').addEventListener('click', load);
+
+    root.querySelectorAll<HTMLElement>('.cp-node').forEach((n) => n.addEventListener('click', () => select(n.dataset.node!)));
+    q('#cp-play').addEventListener('click', play);
+    q('#cp-refresh').addEventListener('click', load);
     load();
   }
 </script>

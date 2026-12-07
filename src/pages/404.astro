@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui } from '../data/i18n';
+const t = ui.ru;
+const en = ui.en;
+---
+<Base lang="ru" title={`404 · ${t.notFoundTitle}`}>
+  <main class="max-w-3xl mx-auto px-4 pt-32 pb-24 text-center">
+    <p class="font-mono text-sm text-fail mb-3">HTTP 404 · FAIL</p>
+    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-graphite dark:text-white mb-4">{t.notFoundTitle}</h1>
+    <p class="text-[15px] text-slate-600 dark:text-slate-400 mb-2">{t.notFoundText}</p>
+    <p class="text-[13px] text-slate-500 mb-8" lang="en">{en.notFoundText}</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/" class="inline-flex items-center gap-2 px-5 h-11 rounded-xl bg-brand text-white font-bold hover:bg-cyan hover:text-graphite transition-colors">{t.home}</a>
+      <a href="/en/" class="inline-flex items-center gap-2 px-5 h-11 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-brand transition-colors">{en.home}</a>
+    </div>
+  </main>
+</Base>

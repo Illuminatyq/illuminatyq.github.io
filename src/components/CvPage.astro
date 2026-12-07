@@ -1,0 +1,300 @@
+---
+import { Send, Mail, Github, Printer, MapPin, Globe, Languages, GraduationCap, Shield, Briefcase, ChevronDown, ExternalLink, ArrowUpRight, Users, Target } from 'lucide-astro';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import type { Lang } from '../data/types';
+import { ui, cvBy, contacts } from '../data/i18n';
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const t = ui[lang];
+const { profile, metrics, highlights, jobs, earlyCareer, skills, projects } = cvBy[lang];
+
+const toc = [
+  { id: 'about', label: t.summary },
+  { id: 'highlights', label: t.highlights },
+  { id: 'experience', label: t.experience },
+  { id: 'projects', label: t.projects },
+  { id: 'skills', label: t.skills },
+  { id: 'contacts', label: t.contacts },
+];
+
+const details = [
+  { icon: MapPin, label: t.labels.location, value: profile.location },
+  { icon: Globe, label: t.labels.format, value: profile.format },
+  { icon: Languages, label: t.labels.languages, value: profile.languages },
+  { icon: GraduationCap, label: t.labels.education, value: profile.education },
+  { icon: Shield, label: t.labels.employment, value: profile.employment },
+];
+
+const linkAttrs = (href: string, internal?: boolean) =>
+  internal ? {} : { target: '_blank', rel: 'noopener' };
+---
+
+<Base lang={lang}>
+  <main class="max-w-6xl mx-auto px-4 pt-24 pb-20">
+    <div class="cv-grid">
+      <!-- ================= ASIDE ================= -->
+      <aside class="cv-aside" aria-label={t.contacts}>
+        <div class="reveal flex flex-col items-center lg:items-stretch text-center lg:text-left">
+          <div class="photo-wrap relative w-[200px] aspect-[4/5] mx-auto lg:mx-0 mb-6" id="photo">
+            <div class="photo-ring" aria-hidden="true"></div>
+            <div class="orbit" aria-hidden="true"><span></span></div>
+            <div class="photo-tilt relative w-full h-full">
+              <div class="photo-frame w-full h-full">
+                <img src="/avatar.jpg" alt={profile.photoAlt} width="200" height="250" />
+                <div class="photo-sweep" aria-hidden="true"></div>
+                <span class="bracket tl"></span><span class="bracket tr"></span>
+                <span class="bracket bl"></span><span class="bracket br"></span>
+                <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-void/92 via-void/50 to-transparent text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="led"></span>
+                    <span class="font-mono text-[9px] tracking-[.18em] text-pass">QA ENGINEER</span>
+                  </div>
+                  <div class="font-mono text-[9px] text-slate-400 mt-0.5">{profile.photoCaption}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-flex self-center lg:self-start items-center gap-2 px-3 py-1.5 rounded-full border border-pass/40 bg-pass/10 mb-4">
+            <span class="led"></span>
+            <span class="font-mono text-[10px] font-bold tracking-widest text-pass uppercase">{profile.status}</span>
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight text-graphite dark:text-white leading-tight">{profile.name}</h1>
+          <p class="font-mono text-sm text-brand mt-1.5">{profile.role}</p>
+          <p class="font-mono text-[11px] text-slate-500 mt-1">{profile.headline}</p>
+
+          <div class="grid grid-cols-2 gap-2 mt-5">
+            <a href={contacts.telegram} target="_blank" rel="noopener"
+              class="inline-flex items-center justify-center gap-2 h-10 rounded-xl bg-brand text-white text-[13px] font-bold hover:bg-cyan hover:text-graphite transition-colors">
+              <Send style="width:15px;height:15px" /> Telegram
+            </a>
+            <a href={`mailto:${contacts.email}`}
+              class="inline-flex items-center justify-center gap-2 h-10 rounded-xl border border-paperedge dark:border-edge text-[13px] font-bold hover:border-brand transition-colors">
+              <Mail style="width:15px;height:15px" /> Email
+            </a>
+            <a href={contacts.github} target="_blank" rel="noopener"
+              class="inline-flex items-center justify-center gap-2 h-10 rounded-xl border border-paperedge dark:border-edge text-[13px] font-bold hover:border-brand transition-colors">
+              <Github style="width:15px;height:15px" /> GitHub
+            </a>
+            <button id="print-cv" type="button"
+              class="no-print inline-flex items-center justify-center gap-2 h-10 rounded-xl border border-paperedge dark:border-edge text-[13px] font-bold hover:border-pass transition-colors">
+              <Printer style="width:15px;height:15px" /> PDF
+            </button>
+          </div>
+          <span class="sr-only">{t.printCv}</span>
+
+          <dl class="mt-5 space-y-2.5 text-left">
+            {details.map((d) => {
+              const D = d.icon;
+              return (
+                <div class="flex items-start gap-2.5">
+                  <dt class="grid place-items-center w-7 h-7 rounded-lg bg-brand/10 text-brand shrink-0" title={d.label}><D style="width:14px;height:14px" /><span class="sr-only">{d.label}</span></dt>
+                  <dd class="text-[12.5px] leading-snug text-slate-600 dark:text-slate-300 pt-1">{d.value}</dd>
+                </div>
+              );
+            })}
+          </dl>
+
+          <nav class="toc no-print mt-6 pt-5 border-t border-paperedge dark:border-edge text-left" aria-label={lang === 'ru' ? 'Разделы резюме' : 'CV sections'}>
+            {toc.map((s) => (
+              <a href={`#${s.id}`} data-spy={s.id} class="toc-link">{s.label}</a>
+            ))}
+          </nav>
+        </div>
+      </aside>
+
+      <!-- ================= CONTENT ================= -->
+      <div class="min-w-0">
+        <section id="about" class="pb-12">
+          <div class="reveal space-y-3.5">
+            {profile.summary.map((p) => (
+              <p class="text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{p}</p>
+            ))}
+          </div>
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 mt-8">
+            {metrics.map((m, i) => (
+              <article class="reveal panel glow-card p-4" style={`--accent:${m.accent}; transition-delay:${i * 45}ms`}>
+                <div class="text-[1.6rem] leading-none font-extrabold" style={`color:${m.accent}`}>
+                  {m.value ? m.value : (<><span data-num={m.num} data-dec={m.dec ?? 0}>{m.num}</span>{m.suffix}</>)}
+                </div>
+                <h3 class="font-bold text-[12.5px] leading-snug text-graphite dark:text-slate-100 mt-2.5">{m.label}</h3>
+                <p class="text-[11px] leading-relaxed text-slate-500 mt-1">{m.note}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="highlights" class="py-12">
+          <div class="reveal mb-6">
+            <h2 class="section-title">{t.highlights}</h2>
+            <p class="text-sm text-slate-500 mt-1">{t.highlightsNote}</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-3">
+            {highlights.map((h) => (
+              <article class="reveal panel glow-card p-5" style={`--accent:${h.accent}`}>
+                <span class="grid place-items-center w-9 h-9 rounded-xl border mb-3" style={`border-color:color-mix(in oklab, ${h.accent} 40%, transparent); background:color-mix(in oklab, ${h.accent} 12%, transparent); color:${h.accent}`}>
+                  <Icon name={h.icon} size={17} />
+                </span>
+                <h3 class="font-extrabold text-[14px] text-graphite dark:text-white mb-2">{h.title}</h3>
+                <p class="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-400">{h.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="experience" class="py-12">
+          <h2 class="reveal section-title mb-6">{t.experience}</h2>
+          <div class="space-y-5">
+            {jobs.map((job) => (
+              <article class="reveal panel overflow-hidden" style={`--accent:${job.accent}`}>
+                <div class="p-5 sm:p-6">
+                  <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                      <div class="flex items-center gap-2 mb-1">
+                        <Briefcase style={`width:15px;height:15px;color:${job.accent}`} />
+                        <h3 class="text-lg font-extrabold text-graphite dark:text-white">{job.role}</h3>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {job.url
+                          ? <a href={job.url} target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-bold hover:underline" style={`color:${job.accent}`}>{job.company}<ExternalLink style="width:12px;height:12px" /></a>
+                          : <span class="font-bold" style={`color:${job.accent}`}>{job.company}</span>}
+                        <span class="text-xs text-slate-500">{job.place}</span>
+                      </div>
+                    </div>
+                    <div class="sm:text-right">
+                      <div class="font-mono text-xs text-slate-500">{job.period}</div>
+                      <div class="font-mono text-[11px] mt-1 px-2 py-0.5 rounded-md border border-paperedge dark:border-edge inline-block">{job.duration}</div>
+                    </div>
+                  </div>
+
+                  <p class="text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-400 mb-4">{job.context}</p>
+
+                  <h4 class="font-mono text-[10.5px] uppercase tracking-widest text-slate-500 mb-2.5">{t.achievements}</h4>
+                  <ul class="space-y-2 mb-4">
+                    {job.achievements.map((a) => (
+                      <li class="flex gap-2.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
+                        <Target class="shrink-0 mt-1" style={`width:13px;height:13px;color:${job.accent}`} /><span>{a}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div class="flex flex-wrap gap-1.5 mb-4">
+                    {job.stack.map((s) => <span class="chip font-mono">{s}</span>)}
+                  </div>
+
+                  <button type="button" class="acc-btn no-print inline-flex items-center gap-2 text-[13px] font-bold hover:gap-3 transition-all" style={`color:${job.accent}`}
+                    aria-expanded="false" data-show={t.showDuties} data-hide={t.hideDuties}>
+                    <span class="acc-label">{t.showDuties}</span>
+                    <ChevronDown class="chev" style="width:15px;height:15px" />
+                  </button>
+                </div>
+                <div class="acc">
+                  <div>
+                    <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-paperedge dark:border-edge">
+                      <h4 class="font-mono text-[10.5px] uppercase tracking-widest text-slate-500 mb-2.5">{t.duties}</h4>
+                      <ul class="space-y-2">
+                        {job.duties.map((d) => (
+                          <li class="flex gap-2.5 text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-400">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style={`background:${job.accent}`}></span><span>{d}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="reveal panel p-5 mt-5">
+            <h3 class="font-mono text-[10.5px] uppercase tracking-widest text-slate-500 mb-3">{t.earlyCareer}</h3>
+            <div class="space-y-3">
+              {earlyCareer.map((e) => (
+                <div class="flex flex-col sm:flex-row gap-1 sm:gap-5 sm:items-baseline border-l-2 border-paperedge dark:border-edge pl-4">
+                  <span class="font-mono text-[11px] text-slate-500 sm:w-52 shrink-0">{e.period}</span>
+                  <div>
+                    <div class="font-bold text-[13px] text-graphite dark:text-slate-200">{e.company} · <span class="font-medium text-slate-500">{e.role}</span></div>
+                    <p class="text-[12px] text-slate-500 mt-0.5">{e.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" class="py-12">
+          <h2 class="reveal section-title mb-6">{t.projects}</h2>
+          <div class="grid md:grid-cols-2 gap-3">
+            {projects.map((p) => (
+              <article class={`reveal panel glow-card p-5 flex flex-col ${p.featured ? 'md:col-span-2' : ''}`} style={`--accent:${p.accent}`} data-testid={`project-${p.id}`}>
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div class="flex items-center gap-3">
+                    <span class="grid place-items-center w-10 h-10 rounded-xl border" style={`border-color:color-mix(in oklab, ${p.accent} 40%, transparent); background:color-mix(in oklab, ${p.accent} 12%, transparent); color:${p.accent}`}>
+                      <Icon name={p.icon} size={19} />
+                    </span>
+                    <h3 class="font-extrabold text-lg text-graphite dark:text-white">{p.name}</h3>
+                  </div>
+                  <span class="font-mono text-[10px] px-2 py-1 rounded-md border shrink-0" style={`color:${p.accent}; border-color:color-mix(in oklab, ${p.accent} 35%, transparent)`}>{p.status}</span>
+                </div>
+                <p class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-400 mb-3">{p.summary}</p>
+                <ul class={`space-y-1.5 mb-4 flex-1 ${p.featured ? 'md:grid md:grid-cols-2 md:gap-x-6 md:space-y-0 md:gap-y-1.5' : ''}`}>
+                  {p.points.map((pt) => (
+                    <li class="flex gap-2 text-[12px] leading-relaxed text-slate-500">
+                      <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style={`background:${p.accent}`}></span><span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div class="flex flex-wrap gap-1.5">
+                  {p.stack.map((s) => <span class="chip font-mono" style={`--accent:${p.accent}`}>{s}</span>)}
+                </div>
+                <div class="no-print flex flex-wrap gap-2 mt-4 pt-4 border-t border-paperedge dark:border-edge">
+                  {p.links.map((l) => (
+                    <a href={l.href} {...linkAttrs(l.href, l.internal)}
+                      class={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11.5px] font-bold transition-colors ${l.internal ? 'bg-brand text-white hover:bg-cyan hover:text-graphite' : 'border border-paperedge dark:border-edge hover:border-brand hover:text-brand'}`}>
+                      {l.label} <ArrowUpRight style="width:12px;height:12px" />
+                    </a>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="skills" class="py-12">
+          <h2 class="reveal section-title mb-6">{t.skills}</h2>
+          <div class="reveal panel p-5 space-y-4">
+            {skills.map((line) => (
+              <div class="grid sm:grid-cols-[150px_1fr] gap-2 sm:gap-4 items-start">
+                <h3 class="font-mono text-[11px] uppercase tracking-widest text-slate-500 pt-1.5">{line.title}</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  {line.items.map((s) => <span class="chip">{s}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="contacts" class="py-12">
+          <div class="reveal panel glow-card p-6 sm:p-8" style="--accent: var(--color-brand)">
+            <h2 class="section-title mb-3">{t.contacts}</h2>
+            <p class="text-[14px] leading-relaxed text-slate-600 dark:text-slate-400 mb-5 max-w-xl">{t.openTo}</p>
+            <div class="flex flex-wrap gap-3">
+              <a href={contacts.telegram} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 h-11 rounded-xl bg-brand text-white font-bold hover:bg-cyan hover:text-graphite transition-colors">
+                <Send style="width:16px;height:16px" /> {contacts.telegramLabel}
+              </a>
+              <a href={`mailto:${contacts.email}`} class="inline-flex items-center gap-2 px-5 h-11 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-brand transition-colors">
+                <Mail style="width:16px;height:16px" /> {contacts.email}
+              </a>
+              <a href={contacts.setka} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 h-11 rounded-xl border border-paperedge dark:border-edge font-bold hover:border-pass transition-colors">
+                <Users style="width:16px;height:16px" /> Setka <ArrowUpRight style="width:14px;height:14px" />
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</Base>
