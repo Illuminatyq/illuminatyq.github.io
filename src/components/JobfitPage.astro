@@ -1,0 +1,268 @@
+---
+import { Github, ExternalLink, ArrowUpRight, ArrowLeft, CheckCircle2, XCircle, AlertTriangle } from 'lucide-astro';
+import Base from '../layouts/Base.astro';
+import CiPipeline from './CiPipeline.astro';
+import type { Lang } from '../data/types';
+import { contacts, routes } from '../data/i18n';
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const r = routes(lang);
+
+const c = {
+  ru: {
+    title: 'JobFit · разбор проекта · Данил Степанюк',
+    back: 'К резюме',
+    kicker: 'Пет-проект · Python · QA и DevOps',
+    lead: 'Сервис объяснимого анализа соответствия резюме вакансии. На входе текст вакансии и профиль, на выходе процент покрытия, подтверждённые навыки, пробелы и критичные пробелы с цитатой из вакансии.',
+    why: 'Зачем',
+    whyText: [
+      'Отказы на отклики приходят без объяснения причин, а одно резюме отправляется на все вакансии подряд. JobFit показывает, каких обязательных требований вакансии нет в профиле, — до отклика.',
+      'Ядро детерминированное, без LLM: одинаковый вход всегда даёт одинаковый результат. Это позволяет мерить качество метриками на эталонном датасете, а не на глаз.',
+    ],
+    example: 'Пример: вход и выход',
+    vacancy: 'Вакансия',
+    profile: 'Профиль',
+    result: 'Результат API',
+    coverage: 'покрытие',
+    confirmed: 'подтверждено',
+    critical: 'критичный пробел',
+    gap: 'пробел (желательно)',
+    arch: 'Архитектура',
+    archText: 'Порты и адаптеры: доменная логика не знает про базу данных и HTTP, поэтому тестируется быстро и без моков инфраструктуры.',
+    layers: [
+      ['domain', 'нормализация текста, извлечение навыков, таксономия, скоринг'],
+      ['app', 'use-case analyze: собирает домен в один сценарий'],
+      ['ports', 'AnalysisRepository — контракт хранилища (Protocol)'],
+      ['adapters', 'SQLAlchemy-репозиторий: Postgres в проде, SQLite в unit'],
+      ['entrypoints', 'CLI, FastAPI (/healthz, /api/analyze), eval_cli'],
+    ],
+    tests: 'Стратегия тестирования',
+    pyramid: [
+      ['unit + property', 'домен, CLI, API через TestClient; hypothesis ищет контрпримеры инвариантам'],
+      ['integration', 'реальный PostgreSQL 17: миграции Alembic, репозиторий, схема'],
+      ['eval-гейты', 'эталонный датасет из 10 кейсов: F1 извлечения и подтверждения, точность приоритета, MAE покрытия, детерминизм'],
+      ['UI', 'Playwright UI-01…UI-14 против этого сайта: Chromium — полный набор, Firefox и WebKit — smoke'],
+      ['container smoke', 'собранный Docker-образ: healthz, статика, запись анализа в Postgres'],
+    ],
+    eval: 'Eval-гейты: последний прогон',
+    evalNote: 'Метрики считаются в CI на каждый прогон и публикуются вместе с Allure.',
+    gaps: 'Известные ограничения (known gaps)',
+    gapsText: 'Два кейса специально оставлены в датасете как известные пробелы: они не блокируют сборку, но видны в отчёте.',
+    gapList: ['K01: MySQL в профиле пока не засчитывается как SQL', 'K02: «REST API» и «API REST» матчатся как разные навыки'],
+    decisions: 'Решения и как я их защищаю',
+    decisionList: [
+      ['Детерминированное ядро без LLM', 'Воспроизводимость и измеримое качество. LLM-слой можно добавить поверх, но не вместо.'],
+      ['SQLite в unit, Postgres в integration', 'Unit-тесты быстрые, а проверки схемы и миграций честные — на той же СУБД, что в проде.'],
+      ['Отчёт не публикуется без всех наборов', 'Раньше на Pages ушёл отчёт только с UI-тестами. Теперь guard проверяет unit, integration и UI отдельно.'],
+      ['UI-тесты сайта в пайплайне JobFit', 'Один пайплайн и один Allure-отчёт. Изменения сайта выкатываются по схеме expand and contract, чтобы main не краснел.'],
+    ],
+    links: 'Ссылки',
+  },
+  en: {
+    title: 'JobFit · case study · Danil Stepaniuk',
+    back: 'Back to CV',
+    kicker: 'Pet project · Python · QA and DevOps',
+    lead: 'Explainable resume-to-vacancy fit analysis. Input: vacancy text and a profile. Output: coverage, confirmed skills, gaps and critical gaps, each with a quote from the vacancy.',
+    why: 'Why',
+    whyText: [
+      'Job applications get rejected without explanation, and one resume goes to every vacancy. JobFit shows which required skills are missing from a profile before you apply.',
+      'The core is deterministic, with no LLM: the same input always gives the same result. That lets me measure quality with metrics on a golden dataset instead of by eye.',
+    ],
+    example: 'Example: input and output',
+    vacancy: 'Vacancy',
+    profile: 'Profile',
+    result: 'API result',
+    coverage: 'coverage',
+    confirmed: 'confirmed',
+    critical: 'critical gap',
+    gap: 'gap (nice to have)',
+    arch: 'Architecture',
+    archText: 'Ports and adapters: domain logic knows nothing about the database or HTTP, so it is tested quickly without infrastructure mocks.',
+    layers: [
+      ['domain', 'text normalization, skill extraction, taxonomy, scoring'],
+      ['app', 'analyze use case: wires the domain into one scenario'],
+      ['ports', 'AnalysisRepository — storage contract (Protocol)'],
+      ['adapters', 'SQLAlchemy repository: Postgres in production, SQLite in unit tests'],
+      ['entrypoints', 'CLI, FastAPI (/healthz, /api/analyze), eval_cli'],
+    ],
+    tests: 'Testing strategy',
+    pyramid: [
+      ['unit + property', 'domain, CLI, API via TestClient; hypothesis searches for invariant counterexamples'],
+      ['integration', 'real PostgreSQL 17: Alembic migrations, repository, schema'],
+      ['eval gates', 'golden dataset of 10 cases: extraction and confirmation F1, priority accuracy, coverage MAE, determinism'],
+      ['UI', 'Playwright UI-01…UI-14 against this website: Chromium full suite, Firefox and WebKit smoke'],
+      ['container smoke', 'built Docker image: healthz, static files, saving an analysis to Postgres'],
+    ],
+    eval: 'Eval gates: latest run',
+    evalNote: 'Metrics are computed in CI on every run and published next to Allure.',
+    gaps: 'Known limitations (known gaps)',
+    gapsText: 'Two cases are intentionally kept in the dataset as known gaps: they do not block the build but are visible in the report.',
+    gapList: ['K01: MySQL in a profile does not count as SQL yet', 'K02: "REST API" and "API REST" are matched as different skills'],
+    decisions: 'Decisions and how I defend them',
+    decisionList: [
+      ['Deterministic core without an LLM', 'Reproducibility and measurable quality. An LLM layer can go on top, not instead.'],
+      ['SQLite in unit, Postgres in integration', 'Unit tests stay fast, while schema and migration checks run on the same DBMS as production.'],
+      ['No report without every suite', 'Once a report with only UI tests reached Pages. Now a guard checks unit, integration and UI separately.'],
+      ['Website UI tests in the JobFit pipeline', 'One pipeline and one Allure report. Website changes ship with expand and contract so main never goes red.'],
+    ],
+    links: 'Links',
+  },
+}[lang];
+
+const sample = {
+  vacancy: lang === 'ru'
+    ? 'Обязательно: Postman, MySQL, Docker.\nБудет плюсом: Playwright, Kubernetes.'
+    : 'Required: Postman, MySQL, Docker.\nNice to have: Playwright, Kubernetes.',
+  profile: lang === 'ru'
+    ? 'API-тестирование через Postman,\nпроверка данных в MySQL.'
+    : 'API testing with Postman,\ndata checks in MySQL.',
+};
+const verdicts = [
+  { name: 'Postman', kind: 'ok' },
+  { name: 'MySQL', kind: 'ok' },
+  { name: 'Docker', kind: 'critical' },
+  { name: 'Playwright', kind: 'gap' },
+  { name: 'Kubernetes', kind: 'gap' },
+];
+const metrics = [
+  { label: 'extraction F1', value: '1.00' },
+  { label: 'confirmation F1', value: '1.00' },
+  { label: 'priority accuracy', value: '1.00' },
+  { label: 'coverage MAE', value: '0.0' },
+  { label: 'determinism', value: 'ok' },
+  { label: 'gates', value: 'PASS' },
+];
+---
+
+<Base lang={lang} title={c.title} description={c.lead}>
+  <main class="max-w-5xl mx-auto px-4 pt-24 pb-20">
+    <a href={r.cv} class="no-print inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-500 hover:text-brand transition-colors mb-6">
+      <ArrowLeft style="width:15px;height:15px" /> {c.back}
+    </a>
+
+    <section id="about" class="pb-10">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-pass mb-3">{c.kicker}</p>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-graphite dark:text-white mb-4">JobFit</h1>
+      <p class="text-[16px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-3xl">{c.lead}</p>
+      <div class="flex flex-wrap gap-2 mt-6">
+        <a href={contacts.jobfitRepo} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-brand text-white text-[13px] font-bold hover:bg-cyan hover:text-graphite transition-colors"><Github style="width:15px;height:15px" /> GitHub</a>
+        <a href={contacts.jobfitReport} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 h-10 rounded-xl border border-paperedge dark:border-edge text-[13px] font-bold hover:border-brand transition-colors">Allure <ExternalLink style="width:13px;height:13px" /></a>
+        <a href={contacts.jobfitEval} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 h-10 rounded-xl border border-paperedge dark:border-edge text-[13px] font-bold hover:border-brand transition-colors">Eval <ExternalLink style="width:13px;height:13px" /></a>
+      </div>
+    </section>
+
+    <section id="why" class="py-10">
+      <h2 class="reveal section-title mb-4">{c.why}</h2>
+      <div class="reveal space-y-3 max-w-3xl">
+        {c.whyText.map((p) => <p class="text-[14.5px] leading-relaxed text-slate-600 dark:text-slate-400">{p}</p>)}
+      </div>
+    </section>
+
+    <section id="example" class="py-10">
+      <h2 class="reveal section-title mb-5">{c.example}</h2>
+      <div class="grid md:grid-cols-[1fr_1fr_1.1fr] gap-3">
+        <div class="reveal panel p-4">
+          <h3 class="font-mono text-[10.5px] uppercase tracking-widest text-slate-500 mb-2">{c.vacancy}</h3>
+          <pre class="term p-3 whitespace-pre-wrap">{sample.vacancy}</pre>
+        </div>
+        <div class="reveal panel p-4">
+          <h3 class="font-mono text-[10.5px] uppercase tracking-widest text-slate-500 mb-2">{c.profile}</h3>
+          <pre class="term p-3 whitespace-pre-wrap">{sample.profile}</pre>
+        </div>
+        <div class="reveal panel glow-card p-4" style="--accent: var(--color-pass)">
+          <div class="flex items-baseline justify-between mb-3">
+            <h3 class="font-mono text-[10.5px] uppercase tracking-widest text-slate-500">{c.result}</h3>
+            <span class="text-2xl font-extrabold text-flaky">55% <span class="font-mono text-[10px] text-slate-500">{c.coverage}</span></span>
+          </div>
+          <ul class="space-y-1.5">
+            {verdicts.map((v) => (
+              <li class="flex items-center gap-2 text-[13px]">
+                {v.kind === 'ok' && <CheckCircle2 class="text-pass shrink-0" style="width:15px;height:15px" />}
+                {v.kind === 'critical' && <XCircle class="text-fail shrink-0" style="width:15px;height:15px" />}
+                {v.kind === 'gap' && <AlertTriangle class="text-flaky shrink-0" style="width:15px;height:15px" />}
+                <span class="font-bold text-graphite dark:text-slate-200">{v.name}</span>
+                <span class="font-mono text-[10.5px] text-slate-500 ml-auto">{v.kind === 'ok' ? c.confirmed : v.kind === 'critical' ? c.critical : c.gap}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="py-10">
+      <h2 class="reveal section-title mb-3">{c.arch}</h2>
+      <p class="reveal text-[14px] leading-relaxed text-slate-600 dark:text-slate-400 mb-5 max-w-3xl">{c.archText}</p>
+      <div class="reveal panel p-5 space-y-2.5">
+        {c.layers.map(([name, text], i) => (
+          <div class="grid sm:grid-cols-[130px_1fr] gap-1 sm:gap-4 items-baseline" style={`padding-left:${Math.min(i, 2) * 0}px`}>
+            <span class="font-mono text-[12px] font-bold text-cyan">{name}</span>
+            <span class="text-[13px] text-slate-600 dark:text-slate-400">{text}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="testing" class="py-10">
+      <h2 class="reveal section-title mb-5">{c.tests}</h2>
+      <div class="space-y-2">
+        {c.pyramid.map(([name, text]) => (
+          <div class="reveal panel p-4 grid sm:grid-cols-[150px_1fr] gap-1 sm:gap-4 items-baseline">
+            <span class="font-mono text-[12px] font-bold text-pass">{name}</span>
+            <span class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">{text}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <CiPipeline lang={lang} />
+
+    <section id="eval" class="py-10">
+      <h2 class="reveal section-title mb-2">{c.eval}</h2>
+      <p class="reveal text-sm text-slate-500 mb-5">{c.evalNote}</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {metrics.map((m) => (
+          <div class="reveal panel p-4 text-center">
+            <div class="text-xl font-extrabold text-pass">{m.value}</div>
+            <div class="font-mono text-[10px] text-slate-500 mt-1">{m.label}</div>
+          </div>
+        ))}
+      </div>
+      <div class="reveal panel p-5 mt-4">
+        <h3 class="font-bold text-[14px] text-graphite dark:text-white mb-1.5">{c.gaps}</h3>
+        <p class="text-[12.5px] text-slate-500 mb-3">{c.gapsText}</p>
+        <ul class="space-y-1.5">
+          {c.gapList.map((g) => (
+            <li class="flex gap-2 text-[13px] text-slate-600 dark:text-slate-400"><AlertTriangle class="text-flaky shrink-0 mt-0.5" style="width:14px;height:14px" />{g}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="decisions" class="py-10">
+      <h2 class="reveal section-title mb-5">{c.decisions}</h2>
+      <div class="grid md:grid-cols-2 gap-3">
+        {c.decisionList.map(([title, text]) => (
+          <article class="reveal panel glow-card p-5" style="--accent: var(--color-brand)">
+            <h3 class="font-extrabold text-[14px] text-graphite dark:text-white mb-2">{title}</h3>
+            <p class="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-400">{text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="links" class="py-10">
+      <h2 class="reveal section-title mb-4">{c.links}</h2>
+      <div class="reveal flex flex-wrap gap-2">
+        {[
+          { label: 'GitHub', href: contacts.jobfitRepo },
+          { label: 'GitHub Actions', href: contacts.jobfitActions },
+          { label: 'Allure', href: contacts.jobfitReport },
+          { label: 'Eval', href: contacts.jobfitEval },
+        ].map((l) => (
+          <a href={l.href} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border border-paperedge dark:border-edge text-[12px] font-bold hover:border-brand hover:text-brand transition-colors">{l.label} <ArrowUpRight style="width:13px;height:13px" /></a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
